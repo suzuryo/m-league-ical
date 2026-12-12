@@ -11,7 +11,7 @@ Mリーグ（日本のプロ麻雀リーグ）と Mトーナメントの日程�
 
 ## コマンド
 
-`pnpm run fetch` が取得と生成の入口（`dev` / `start` は別名）。検証は
+`mise run ical:generate` が取得と生成の入口。検証は
 `pnpm run test` / `test:coverage`、`pnpm run lint`（Biome）、`pnpm run typecheck`。
 一覧は `package.json` と `mise tasks`。
 

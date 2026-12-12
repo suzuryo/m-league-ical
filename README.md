@@ -81,3 +81,11 @@ mise exec -- pnpm install --frozen-lockfile
 任意のキー認証と安全な取得コマンドは
 [共通 runbook](https://github.com/suzuryo/actions-runner-fleet/blob/main/docs/runbooks/takumi-guard.md#ローカルでの取得)
 を参照してください。認証失敗時に匿名へ fallback しません。
+
+## カレンダーの再生成
+
+依存関係をインストールしたリポジトリで実行すると、日程を取得して `public/` の iCal ファイルを更新します。
+
+```bash
+mise run ical:generate
+```

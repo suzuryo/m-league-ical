@@ -1,3 +1,4 @@
+import { M_LEAGUE_CONFIG } from './config'
 import { generateICalendar } from './generators/ical-generator'
 import { generateTournamentICalendar } from './generators/tournament-ical-generator'
 import { parseExtraData } from './parsers/tournament-extra-parser'
@@ -8,7 +9,7 @@ import { mergeMatches } from './utils/tournament-merger'
 
 async function fetchMLeague(): Promise<void> {
   console.log('=== M-League ===')
-  console.log('Fetching all schedules from 2026/9 to 2027/5...\n')
+  console.log(`Fetching the ${M_LEAGUE_CONFIG.periods[0].year} season...\n`)
 
   const scraper = new MLeagueScraper()
   const schedules = await scraper.fetchAll()
@@ -49,16 +50,17 @@ async function fetchMTournament(): Promise<void> {
 }
 
 async function main() {
-  try {
-    console.log('Starting schedule fetcher...\n')
-
-    await fetchMLeague()
-    await fetchMTournament()
-
+  console.log('Starting schedule fetcher...\n')
+  for (const fetchSchedule of [fetchMLeague, fetchMTournament]) {
+    try {
+      await fetchSchedule()
+    } catch (error) {
+      console.error('Error fetching schedule:', error)
+      process.exitCode = 1
+    }
+  }
+  if (!process.exitCode) {
     console.log('\nAll files generated successfully!')
-  } catch (error) {
-    console.error('Error scraping schedule:', error)
-    process.exit(1)
   }
 }
 

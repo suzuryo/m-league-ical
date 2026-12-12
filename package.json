@@ -5,9 +5,6 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "fetch": "tsx src/fetcher.ts",
-    "start": "tsx src/fetcher.ts",
-    "dev": "tsx src/fetcher.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest --run",

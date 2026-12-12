@@ -11,7 +11,7 @@ Mリーグ（日本のプロ麻雀リーグ）と Mトーナメントの日程�
 
 ## コマンド
 
-`pnpm run fetch` が取得と生成の入口（`dev` / `start` は別名）。検証は
+`mise run ical:generate` が取得と生成の入口。検証は
 `pnpm run test` / `test:coverage`、`pnpm run lint`（Biome）、`pnpm run typecheck`。
 一覧は `package.json` と `mise tasks`。
 
@@ -20,9 +20,9 @@ CI は arf-scaler（suzuryo/actions-runner-fleet）が供給する self-hosted r
 
 ## データの流れ
 
-1. `MLeagueScraper` が Mリーグ公式から月ごとの HTML を取得し、`html-parser.ts` が
-   regex で日程を抽出、`ical-generator.ts` が iCalendar 化して
-   `public/m-league-schedule.ics` へ保存する
+1. `MLeagueScraper` が公式サイトの日程画面と同じ JSON を取得する。レギュラーシーズンの応答に
+   掲載されたセミファイナル・ファイナルも取得し、日本時間の日付と対戦チームが同じレコードを
+   1 つの予定にまとめる。取得失敗、古い応答、年やシリーズの不一致があれば Mリーグの生成を中断する
 2. `MTournamentScraper.fetch()` が Mトーナメント公式から HTML を取得し、
    `parseTournamentMatches` が **FINAL STAGE と予選の 2 セクション**
    （`c-schedule__list` と `p-gamesSchedule2__list`。HTML 構造が違う）をパースする
@@ -31,8 +31,7 @@ CI は arf-scaler（suzuryo/actions-runner-fleet）が供給する self-hosted r
    （**既定は公式優先**）。結果を日付・時刻順にソートして
    `public/m-tournament-schedule.ics` へ保存する
 
-HTML の構造が変わったら直すのは CSS セレクタと regex（Mリーグは `src/config.ts`、
-Mトーナメントは `src/config-tournament.ts`）。
+Mトーナメントの HTML 構造が変わったら `src/config-tournament.ts` のセレクタと正規表現を直す。
 **視聴 URL は `<a href="">` ではなく `onclick="window.open('...')"` から抽出する。**
 
 ## 補助データと override
@@ -52,7 +51,7 @@ Mトーナメントは `src/config-tournament.ts`）。
 `src/config.ts` と `src/config-tournament.ts` にある。
 
 - UID は決定的に生成する（Mリーグは日付 + チーム名の SHA-256 先頭 12 文字）。
-  購読側が予定を同一視するキーなので、形式を変えると予定が重複する
+  購読側が予定を同一視するキーなので、形式やチーム名の空白表記を変えると予定が重複する
 - Mリーグ: タイトルは `[Team1][Team2][Team3][Team4]`、19:00-24:00 JST、開始時刻にアラーム
 - Mトーナメント: タイトルは `[Stage Table] Player1・Player2・Player3・Player4`
   （stage / table の片方が欠けたら `[]` 内は片方だけ、両方欠けたら `[]` を省略）
@@ -72,16 +71,15 @@ LF 正規化）。この行を消さないこと。
 
 ## テスト
 
-Vitest。テストは `src/__tests__/`、fixture は実際にダウンロードした HTML
-（`src/__tests__/fixtures/` の月別 HTML と `m-tournament.html`）。エントリポイントと
-型定義を除く全モジュールで coverage 100% を維持する。`fetch` と `console.log` は
-`vi.fn()` / `vi.spyOn()` でモックする。
+Vitest。Mトーナメントの HTML fixture は `src/__tests__/fixtures/m-tournament.html`。
+エントリポイントと型定義を除く全モジュールで coverage 100% を維持する。
+`fetch` と `console.log` は `vi.fn()` / `vi.spyOn()` でモックする。
 
 **テスト出力に出るエラーログ（"Network error" 等）は意図的**で、エラー処理の検証。
 
 ## シーズン切り替え（手動更新が必要）
 
-- Mリーグ側の対象期間は `src/config.ts` の `periods` にハードコードしてある
+- Mリーグ側の対象期間は `src/config.ts` の `periods` にあり、先頭の年を JSON の `year` に使う
 - `M_TOURNAMENT_CONFIG.year` は年を跨がない大会の年。手動で更新する
 - 併せて `M_TOURNAMENT_CONFIG.currentSeasonMarker` の正規表現（`/<年>トーナメント/`。
   サイトのメインビジュアルの alt に一致）も新しい年に合わせる。

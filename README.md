@@ -7,7 +7,7 @@ CI と Pages の実行先、手動 GitHub-hosted 実行は
 
 ## プログラムの機能
 
-- [Mリーグ公式サイトの日程ページ](https://m-league.jp/games/?mly=2026&mlm=9#schedule)から
+- [Mリーグ公式サイトの日程ページ](https://m-league.jp/games/)が使う JSON から
   2026年9月〜2027年5月のスケジュールを自動取得し、
   `m-league-schedule.ics` を生成
 - [Mトーナメント公式サイト](https://m-tournament.m-league.jp/)から
@@ -81,3 +81,11 @@ mise exec -- pnpm install --frozen-lockfile
 任意のキー認証と安全な取得コマンドは
 [共通 runbook](https://github.com/suzuryo/actions-runner-fleet/blob/main/docs/runbooks/takumi-guard.md#ローカルでの取得)
 を参照してください。認証失敗時に匿名へ fallback しません。
+
+## カレンダーの再生成
+
+依存関係をインストールしたリポジトリで実行すると、日程を取得して `public/` の iCal ファイルを更新します。
+
+```bash
+mise run ical:generate
+```

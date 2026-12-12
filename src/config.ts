@@ -1,5 +1,5 @@
 export const M_LEAGUE_CONFIG = {
-  baseUrl: 'https://m-league.jp/games/',
+  gamesApiUrl: 'https://m-league.jp/api/mleague/data?kind=games',
 
   periods: [
     { year: 2026, month: 9 },
@@ -26,21 +26,17 @@ export const M_LEAGUE_CONFIG = {
     },
   },
 
-  selectors: {
-    listClass: 'p-gamesSchedule2__list',
-    dateClass: 'p-gamesSchedule2__data',
-  },
-
-  regex: {
-    // Matches a single <li> element with class "p-gamesSchedule2__list" and captures its inner HTML.
-    // Breakdown of the regex:
-    //   - <li class="p-gamesSchedule2__list[^"]*"[^>]*> : Matches the opening <li> tag with the specific class, allowing for additional classes/attributes.
-    //   - ([\s\S]*?) : Non-greedy capture of all content inside the <li> (including newlines).
-    //   - (?=<li class="p-gamesSchedule2__list|<\/ul>) : Lookahead to stop at the next <li> with the same class or the closing </ul>.
-    listItem:
-      /<li class="p-gamesSchedule2__list[^"]*"[^>]*>([\s\S]*?)(?=<li class="p-gamesSchedule2__list|<\/ul>)/g,
-    date: /<p class="p-gamesSchedule2__data">(\d+)<span[^>]*>\/[^<]*<\/span>(\d+)/,
-    team: /<img[^>]*alt="([^"]+)"[^>]*>/g,
-    url: /<a href="([^"]+)"/,
-  },
+  // Keep the order used by the previous calendar titles. JSON uses seating order.
+  teamDisplayOrder: [
+    'EARTH JETS',
+    '赤坂ドリブンズ',
+    'EX風林火山',
+    'KADOKAWAサクラナイツ',
+    'KONAMI麻雀格闘倶楽部',
+    '渋谷ABEMAS',
+    'セガサミーフェニックス',
+    'TEAM RAIDEN / 雷電',
+    'BEAST X',
+    'U-NEXT Pirates',
+  ],
 } as const

@@ -7,7 +7,7 @@ CI と Pages の実行先、手動 GitHub-hosted 実行は
 
 ## プログラムの機能
 
-- [Mリーグ公式サイトの日程ページ](https://m-league.jp/games/?mly=2026&mlm=9#schedule)から
+- [Mリーグ公式サイトの日程ページ](https://m-league.jp/games/)が使う JSON から
   2026年9月〜2027年5月のスケジュールを自動取得し、
   `m-league-schedule.ics` を生成
 - [Mトーナメント公式サイト](https://m-tournament.m-league.jp/)から

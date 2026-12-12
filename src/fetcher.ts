@@ -21,7 +21,7 @@ async function fetchMLeague(): Promise<void> {
 
   console.log(`\nTotal: ${schedules.length} M-League matches found\n`)
   const ical = generateICalendar(schedules)
-  saveToFile('public/m-league-schedule.ics', ical)
+  await saveToFile('public/m-league-schedule.ics', ical)
   console.log('- public/m-league-schedule.ics generated')
 }
 
@@ -30,7 +30,7 @@ async function fetchMTournament(): Promise<void> {
 
   const scraper = new MTournamentScraper()
   const officialMatches = await scraper.fetch()
-  const extraMatches = parseExtraData('data/m-tournament-extra.yaml')
+  const extraMatches = await parseExtraData('data/m-tournament-extra.yaml')
   const merged = mergeMatches(officialMatches, extraMatches)
 
   if (merged.length === 0) {
@@ -45,7 +45,7 @@ async function fetchMTournament(): Promise<void> {
   )
 
   const ical = generateTournamentICalendar(merged)
-  saveToFile('public/m-tournament-schedule.ics', ical)
+  await saveToFile('public/m-tournament-schedule.ics', ical)
   console.log('- public/m-tournament-schedule.ics generated')
 }
 
@@ -64,4 +64,4 @@ async function main() {
   }
 }
 
-void main()
+await main()

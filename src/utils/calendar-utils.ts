@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto'
-
 import type { Schedule } from '../types/schedule'
 import type { TournamentMatch } from '../types/tournament-match'
 
@@ -14,10 +12,11 @@ const HASH_LENGTH = 12
  * @returns UID string in the format: YYYY-MM-DD-hash@m-league.jp
  */
 export function generateUid(schedule: Schedule): string {
-  const teamHash = createHash('sha256')
-    .update(schedule.date + [...schedule.teams].sort().join(','))
-    .digest('hex')
-    .substring(0, HASH_LENGTH)
+  const teamHash = Bun.CryptoHasher.hash(
+    'sha256',
+    schedule.date + [...schedule.teams].sort().join(','),
+    'hex',
+  ).slice(0, HASH_LENGTH)
 
   return `${schedule.date}-${teamHash}@m-league.jp`
 }
@@ -56,10 +55,11 @@ export function addMinutesToTime(timeString: string, minutes: number): string {
  */
 export function generateTournamentUid(match: TournamentMatch): string {
   const sortedPlayers = [...match.players].sort().join(',')
-  const hash = createHash('sha256')
-    .update(`${match.date}|${match.stage}|${match.table}|${sortedPlayers}`)
-    .digest('hex')
-    .substring(0, HASH_LENGTH)
+  const hash = Bun.CryptoHasher.hash(
+    'sha256',
+    `${match.date}|${match.stage}|${match.table}|${sortedPlayers}`,
+    'hex',
+  ).slice(0, HASH_LENGTH)
 
   return `${match.date}-${hash}@m-tournament.m-league.jp`
 }

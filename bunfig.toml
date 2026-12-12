@@ -1,0 +1,17 @@
+[install]
+# 依存パッケージの公開から 48 時間 (秒) 待ち、インストールスクリプトは実行しない。
+minimumReleaseAge = 172800
+ignoreScripts = true
+exact = true
+auto = "disable"
+
+[test]
+root = "src"
+coverageReporter = ["text", "lcov"]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["**/fetcher.ts", "**/types/**"]
+coverageThreshold = 1.0
+
+[fmt]
+semi = false
+singleQuote = true

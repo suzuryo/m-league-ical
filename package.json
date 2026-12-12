@@ -4,24 +4,16 @@
   "description": "Mリーグのスケジュールを取得してiCal形式で出力してGithub Pagesにデプロイする",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check .",
-    "format": "biome check --write .",
-    "test": "vitest --run",
-    "test:coverage": "vitest --run --coverage"
+    "typecheck": "bun check",
+    "lint": "bun run --bun biome lint src && bun fmt --check \"src/**/*.ts\" package.json tsconfig.json biome.json bunfig.toml",
+    "format": "bun fmt \"src/**/*.ts\" package.json tsconfig.json biome.json bunfig.toml",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
   },
   "author": "",
   "license": "MIT",
-  "packageManager": "pnpm@12.28.0",
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@types/node": "26.6.11",
-    "@vitest/coverage-v8": "5.1.2",
-    "tsx": "4.23.15",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
-  },
-  "dependencies": {
-    "yaml": "2.9.1"
+    "@types/bun": "1.4.5"
   }
 }

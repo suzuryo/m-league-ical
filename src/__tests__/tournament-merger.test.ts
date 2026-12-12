@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 
 import type { TournamentMatch } from '../types/tournament-match'
 import { mergeMatches } from '../utils/tournament-merger'

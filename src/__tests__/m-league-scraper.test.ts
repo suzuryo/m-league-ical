@@ -1,4 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  mock,
+  spyOn,
+} from 'bun:test'
 
 import { M_LEAGUE_CONFIG } from '../config'
 import { MLeagueScraper } from '../scrapers/m-league-scraper'
@@ -32,19 +41,15 @@ function response(games: unknown[], phase = 'regular') {
   }
 }
 
-const fetchMock = vi.fn<(url: URL) => Promise<Response>>()
-
 describe('MLeagueScraper.fetchAll', () => {
+  let fetchMock: Mock<(input: Parameters<typeof fetch>[0]) => Promise<Response>>
+
   beforeEach(() => {
-    fetchMock.mockReset()
-    vi.stubGlobal('fetch', fetchMock)
-    vi.spyOn(console, 'log').mockImplementation(() => {})
+    fetchMock = spyOn(globalThis, 'fetch')
+    spyOn(console, 'log').mockImplementation(() => {})
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
-  })
+  afterEach(() => mock.restore())
 
   it('公式JSONから日本時間の日付を取り出し、従来のチーム名で両回戦を1件にまとめる', async () => {
     fetchMock.mockResolvedValue(
@@ -62,8 +67,10 @@ describe('MLeagueScraper.fetchAll', () => {
     const schedules = await new MLeagueScraper().fetchAll()
 
     expect(fetchMock).toHaveBeenCalledOnce()
-    expect(fetchMock.mock.calls[0][0].href).toBe(
-      `https://m-league.jp/api/mleague/data?kind=games&year=${year}&phase=regular`,
+    expect(fetchMock).toHaveBeenCalledWith(
+      new URL(
+        `https://m-league.jp/api/mleague/data?kind=games&year=${year}&phase=regular`,
+      ),
     )
     const expectedTeams = [
       'EARTH JETS',
@@ -87,8 +94,8 @@ describe('MLeagueScraper.fetchAll', () => {
   })
 
   it('掲載されたセミファイナルとファイナルを取り込む', async () => {
-    fetchMock.mockImplementation(async (url) => {
-      switch (url.searchParams.get('phase')) {
+    fetchMock.mockImplementation(async (input) => {
+      switch (new URL(String(input)).searchParams.get('phase')) {
         case 'semi':
           return Response.json(
             response([game(`${year + 1}-04-06T00:00:00Z`)], 'semi'),

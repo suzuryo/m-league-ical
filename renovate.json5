@@ -52,7 +52,7 @@
     },
     {
       matchManagers: [
-        'npm',
+        'bun',
       ],
       matchUpdateTypes: [
         'major',

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 
 import { generateICalendar } from '../generators/ical-generator'
 import type { Schedule } from '../types/schedule'

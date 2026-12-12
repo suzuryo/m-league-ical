@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keep this portable: it runs before Node/Ruby/Go package-manager setup.
+# Keep this portable: it runs before Bun setup.
 set +x
 set -euo pipefail
 

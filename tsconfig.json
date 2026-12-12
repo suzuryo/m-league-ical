@@ -1,9 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "module": "ESNext",
+    "module": "Preserve",
     "lib": ["ES2024", "DOM"],
-    "outDir": "./dist",
     "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
@@ -11,10 +10,9 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "moduleResolution": "bundler",
-    "types": ["node"],
-    "allowSyntheticDefaultImports": true,
+    "types": ["bun"],
     "verbatimModuleSyntax": true,
-    "sourceMap": true
+    "noEmit": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

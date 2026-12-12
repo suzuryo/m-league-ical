@@ -1,18 +1,13 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'bun:test'
 
 import {
   hasTournamentData,
   parseTournamentMatches,
 } from '../parsers/tournament-html-parser'
 
-const FIXTURES_DIR = join(__dirname, './fixtures')
-const FIXTURE_HTML = readFileSync(
-  join(FIXTURES_DIR, 'm-tournament.html'),
-  'utf-8',
-)
+const FIXTURE_HTML = await Bun.file(
+  new URL('./fixtures/m-tournament.html', import.meta.url),
+).text()
 
 describe('tournament-html-parser', () => {
   describe('parseTournamentMatches (2026 fixture)', () => {

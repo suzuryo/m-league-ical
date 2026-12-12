@@ -3,17 +3,9 @@
   "version": "2.0.0",
   "description": "Mリーグのスケジュールを取得してiCal形式で出力してGithub Pagesにデプロイする",
   "type": "module",
-  "scripts": {
-    "typecheck": "bun check",
-    "lint": "bun run --bun biome lint src && bun fmt --check \"src/**/*.ts\" package.json tsconfig.json biome.json bunfig.toml",
-    "format": "bun fmt \"src/**/*.ts\" package.json tsconfig.json biome.json bunfig.toml",
-    "test": "bun test",
-    "test:coverage": "bun test --coverage"
-  },
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@types/bun": "1.4.5"
   }
 }

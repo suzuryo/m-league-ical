@@ -67,27 +67,27 @@ https://suzuryo.github.io/m-league-ical/m-tournament-schedule.ics
 
 ## ローカルの依存取得
 
-mise と CI は `.tool-versions` に固定した Bun を使います。初回は次のコマンドで
-Bun を入れ、`bun.lock` の依存関係をインストールします。
+ローカルと CI は `mise.toml` に固定した Bun と Biome を使います。初回は mise で
+開発ツールを入れ、`bun.lock` の依存関係をインストールします。
 
 ```bash
-mise install bun
-mise exec -- bun ci
+mise install
+mise run setup
 ```
 
 Bun は `.npmrc` の設定に従い、ローカルでは匿名の Takumi Guard を経由します。
-キー認証を使う場合は、共通 runbook のラッパーに `mise exec -- bun ci` を渡します。
+キー認証を使う場合は、共通 runbook のラッパーに `mise run setup` を渡します。
 [共通 runbook](https://github.com/suzuryo/actions-runner-fleet/blob/main/docs/runbooks/takumi-guard.md#ローカルでの取得)
 
 ## 検証
 
-mise を有効にしたシェルで実行します。
-
 ```bash
-bun run lint
-bun run typecheck
-bun run test:coverage
+mise run lint
+mise run typecheck
+mise run test:coverage
 ```
+
+通常のテストは `mise run test`、フォーマットは `mise run format` で実行します。
 
 ## カレンダーの再生成
 

@@ -11,9 +11,9 @@ Mリーグ（日本のプロ麻雀リーグ）と Mトーナメントの日程�
 
 ## コマンド
 
-`mise run ical:generate` が取得と生成の入口。検証は
-`bun test` / `bun run test:coverage`、`bun run lint`、`bun run typecheck`。
-一覧は `package.json` と `mise tasks`。
+`mise run ical:generate` が取得と生成の入口。依存の取得は `mise run setup`。
+検証は `mise run lint`、`mise run typecheck`、`mise run test:coverage`。
+開発ツールのバージョンは `mise.toml`、タスクの一覧は `mise tasks`。
 
 CI は arf-scaler（suzuryo/actions-runner-fleet）が供給する self-hosted runner（`arf-linux`）で動く。
 止まったときの手動実行は `docs/runbooks/arc-ci.md`（`github-pages.yml` を dispatch すると本番配信になる）。

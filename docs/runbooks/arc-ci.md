@@ -6,8 +6,8 @@ architecture を固定する label は `arf-linux-x64` / `arf-linux-arm64`。枠
 [fleet の runbook](https://github.com/suzuryo/actions-runner-fleet/blob/main/docs/runbooks/ci-runners.md) を参照する。
 
 同一 repository の PR CI と `main` push の Pages は、通常 `arf-linux` の
-使い捨て runner を使用する。CI は `.tool-versions` の Bun をセットアップし、
-`bun ci` で `bun.lock` から依存を入れて lint、型検査、テストを実行する。
+使い捨て runner を使用する。CI は `mise.toml` の Bun と Biome をセットアップし、
+ローカルと同じ mise タスクで依存の取得、lint、型検査、テストを実行する。
 
 公開 repository の fork PR は通常 GitHub-hosted で実行する。
 GitHub 側でも全 external contributor の workflow 承認を必須とし、自動承認はしない。

@@ -67,20 +67,27 @@ https://suzuryo.github.io/m-league-ical/m-tournament-schedule.ics
 
 ## ローカルの依存取得
 
-通常の `pnpm install` / `pnpm add` は、固定値の `.npmrc` により匿名の Takumi Guard を経由します。
-npm の registry 取得にも同じ設定を使います。キーは project config に保存しません。
+ローカルと CI は `mise.toml` に固定した Bun と Biome を使います。初回は mise で
+開発ツールを入れ、`bun.lock` の依存関係をインストールします。
 
-mise の初回 tool 取得では、npm backend の metadata 取得より前に registry を渡します。
-mise の shell activation 後や `mise exec` 内では `mise.toml` の同じ非秘密設定が適用されます。
-
-```sh
-NPM_CONFIG_REGISTRY=https://npm.flatt.tech/ PNPM_CONFIG_REGISTRY=https://npm.flatt.tech/ mise install
-mise exec -- pnpm install --frozen-lockfile
+```bash
+mise install
+mise run setup
 ```
 
-任意のキー認証と安全な取得コマンドは
+Bun は `.npmrc` の設定に従い、ローカルでは匿名の Takumi Guard を経由します。
+キー認証を使う場合は、共通 runbook のラッパーに `mise run setup` を渡します。
 [共通 runbook](https://github.com/suzuryo/actions-runner-fleet/blob/main/docs/runbooks/takumi-guard.md#ローカルでの取得)
-を参照してください。認証失敗時に匿名へ fallback しません。
+
+## 検証
+
+```bash
+mise run lint
+mise run typecheck
+mise run test:coverage
+```
+
+通常のテストは `mise run test`、フォーマットは `mise run format` で実行します。
 
 ## カレンダーの再生成
 

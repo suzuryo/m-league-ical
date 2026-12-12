@@ -1,8 +1,30 @@
 [tools]
-node = "26.15.0"
-pnpm = "12.28.0"
+bun = "1.4.5"
+"aqua:biomejs/biome" = "2.6.10"
 
-[env]
-# mise の shell activation / exec 後の取得に適用する。初回設定は README を参照。
-NPM_CONFIG_REGISTRY = "https://npm.flatt.tech/"
-PNPM_CONFIG_REGISTRY = "https://npm.flatt.tech/"
+[tasks.setup]
+description = "Bun のロックファイルから依存関係をインストールする"
+run = "bun ci"
+
+[tasks.lint]
+description = "lint とフォーマットをチェックする"
+run = [
+  "biome lint src",
+  'bun fmt --check "src/**/*.ts" package.json tsconfig.json biome.json bunfig.toml',
+]
+
+[tasks.format]
+description = "TypeScript と開発設定を整形する"
+run = 'bun fmt "src/**/*.ts" package.json tsconfig.json biome.json bunfig.toml'
+
+[tasks.typecheck]
+description = "TypeScript の型をチェックする"
+run = "bun check"
+
+[tasks.test]
+description = "単体テストを実行する"
+run = "bun test"
+
+[tasks."test:coverage"]
+description = "単体テストを実行しカバレッジを検証する"
+run = "bun test --coverage"

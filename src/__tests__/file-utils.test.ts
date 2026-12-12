@@ -1,72 +1,58 @@
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  spyOn,
+} from 'bun:test'
 
 import { saveToFile } from '../utils/file-utils'
 
-describe('file-utils', () => {
-  const testDir = join(process.cwd(), 'test-output')
-  const testFile = 'test-output/test.txt'
+describe('saveToFile', () => {
+  let tempDir: string
+  let testFile: string
 
   beforeEach(() => {
-    // Create test directory
-    if (!existsSync(testDir)) {
-      mkdirSync(testDir, { recursive: true })
-    }
+    tempDir = mkdtempSync(join(tmpdir(), 'ical-output-'))
+    testFile = join(tempDir, 'public', 'test.ics')
   })
 
   afterEach(() => {
-    // Clean up test files
-    if (existsSync(testDir)) {
-      rmSync(testDir, { recursive: true, force: true })
-    }
+    mock.restore()
+    rmSync(tempDir, { recursive: true, force: true })
   })
 
-  describe('saveToFile', () => {
-    it('ファイルを正しく保存する', () => {
-      const content = 'Test content'
+  it('ディレクトリを作成してファイルを保存する', async () => {
+    await saveToFile(testFile, 'Test content')
 
-      saveToFile(testFile, content)
+    expect(await Bun.file(testFile).text()).toBe('Test content')
+  })
 
-      const filePath = join(process.cwd(), testFile)
-      expect(existsSync(filePath)).toBe(true)
+  it('既存のファイルを上書きする', async () => {
+    await saveToFile(testFile, 'First content')
+    await saveToFile(testFile, 'Second content')
 
-      const savedContent = readFileSync(filePath, 'utf-8')
-      expect(savedContent).toBe(content)
-    })
+    expect(await Bun.file(testFile).text()).toBe('Second content')
+  })
 
-    it('既存のファイルを上書きする', () => {
-      const content1 = 'First content'
-      const content2 = 'Second content'
+  it('UTF-8エンコーディングで保存する', async () => {
+    const content = 'テスト内容: 日本語テキスト 🎌'
+    await saveToFile(testFile, content)
 
-      saveToFile(testFile, content1)
-      saveToFile(testFile, content2)
+    expect(await Bun.file(testFile).text()).toBe(content)
+  })
 
-      const filePath = join(process.cwd(), testFile)
-      const savedContent = readFileSync(filePath, 'utf-8')
-      expect(savedContent).toBe(content2)
-    })
+  it('保存時にログを出力する', async () => {
+    const consoleSpy = spyOn(console, 'log')
 
-    it('UTF-8エンコーディングで保存する', () => {
-      const content = 'テスト内容: 日本語テキスト 🎌'
+    await saveToFile(testFile, 'Test content')
 
-      saveToFile(testFile, content)
-
-      const filePath = join(process.cwd(), testFile)
-      const savedContent = readFileSync(filePath, 'utf-8')
-      expect(savedContent).toBe(content)
-    })
-
-    it('保存時にログを出力する', () => {
-      const consoleSpy = vi.spyOn(console, 'log')
-      const content = 'Test content'
-
-      saveToFile(testFile, content)
-
-      expect(consoleSpy).toHaveBeenCalledWith(`Saved to ${testFile}`)
-
-      consoleSpy.mockRestore()
-    })
+    expect(consoleSpy).toHaveBeenCalledWith(`Saved to ${testFile}`)
   })
 })

@@ -17,15 +17,21 @@ permissions:
   contents: read
 
 jobs:
-  lint:
+  checks:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lint
+            task: lint
+          - name: typecheck
+            task: typecheck
+          - name: test
+            task: test:coverage
     runs-on: ${{ (inputs.runner == 'github-hosted' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || 'arf-linux' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install pnpm runtime dependency
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y libatomic1
 
       - name: Verify Takumi Guard helper offline
         run: bash scripts/takumi-guard-test.sh
@@ -43,150 +49,31 @@ jobs:
                 && 'required' || 'anonymous' }}
         run: bash scripts/takumi-guard.sh prepare
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
-          NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          node-version-file: mise.toml
-          # self-hosted ではキャッシュを復元・保存しない。
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: ${{ runner.environment == 'github-hosted' }}
+          version: "2026.12.6"
+          add_shims_to_path: false
+          cache: ${{ runner.environment == 'github-hosted' }}
 
       - name: Install dependencies
         env:
           NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
           NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
           TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-        run: pnpm install --frozen-lockfile
+        run: mise run setup
 
-      - name: lint
-        run: pnpm run lint
+      - name: ${{ matrix.name }}
+        env:
+          CHECK_TASK: ${{ matrix.task }}
+        run: mise run "$CHECK_TASK"
 
       - name: Test hosted dispatch arguments offline
+        if: matrix.name == 'lint'
         run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y python3
           python3 -m unittest discover -s tests -p '*_test.py'
-
-      - name: Clean up Takumi Guard config
-        if: always() && steps.takumi.outcome != 'skipped'
-        env:
-          TAKUMI_GUARD_DIRECTORY: ${{ steps.takumi.outputs.directory }}
-        run: bash scripts/takumi-guard.sh cleanup "$TAKUMI_GUARD_DIRECTORY"
-
-  typecheck:
-    runs-on: ${{ (inputs.runner == 'github-hosted' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || 'arf-linux' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install pnpm runtime dependency
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y libatomic1
-
-      - name: Verify Takumi Guard helper offline
-        run: bash scripts/takumi-guard-test.sh
-
-      - name: Prepare Takumi Guard
-        id: takumi
-        env:
-          TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
-          TAKUMI_GUARD_AUTH: >-
-            ${{ (github.repository == 'suzuryo/m-league-ical' &&
-                 github.actor != 'dependabot[bot]' &&
-                 github.event.pull_request.user.login != 'dependabot[bot]' &&
-                 (github.event_name != 'pull_request' ||
-                  github.event.pull_request.head.repo.full_name == github.repository))
-                && 'required' || 'anonymous' }}
-        run: bash scripts/takumi-guard.sh prepare
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
-          NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: mise.toml
-          # self-hosted ではキャッシュを復元・保存しない。
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: ${{ runner.environment == 'github-hosted' }}
-
-      - name: Install dependencies
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
-          NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-        run: pnpm install --frozen-lockfile
-
-      - name: typecheck
-        run: pnpm run typecheck
-
-      - name: Clean up Takumi Guard config
-        if: always() && steps.takumi.outcome != 'skipped'
-        env:
-          TAKUMI_GUARD_DIRECTORY: ${{ steps.takumi.outputs.directory }}
-        run: bash scripts/takumi-guard.sh cleanup "$TAKUMI_GUARD_DIRECTORY"
-
-  test:
-    runs-on: ${{ (inputs.runner == 'github-hosted' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || 'arf-linux' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install pnpm runtime dependency
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y libatomic1
-
-      - name: Verify Takumi Guard helper offline
-        run: bash scripts/takumi-guard-test.sh
-
-      - name: Prepare Takumi Guard
-        id: takumi
-        env:
-          TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
-          TAKUMI_GUARD_AUTH: >-
-            ${{ (github.repository == 'suzuryo/m-league-ical' &&
-                 github.actor != 'dependabot[bot]' &&
-                 github.event.pull_request.user.login != 'dependabot[bot]' &&
-                 (github.event_name != 'pull_request' ||
-                  github.event.pull_request.head.repo.full_name == github.repository))
-                && 'required' || 'anonymous' }}
-        run: bash scripts/takumi-guard.sh prepare
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
-          NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: mise.toml
-          # self-hosted ではキャッシュを復元・保存しない。
-          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
-          package-manager-cache: ${{ runner.environment == 'github-hosted' }}
-
-      - name: Install dependencies
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ steps.takumi.outputs.npmrc }}
-          NPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          PNPM_CONFIG_REGISTRY: https://npm.flatt.tech/
-          TAKUMI_GUARD_TOKEN: ${{ steps.takumi.outputs.mode == 'required' && secrets.TAKUMI_GUARD_TOKEN || '' }}
-        run: pnpm install --frozen-lockfile
-
-      - name: test
-        run: pnpm run test
 
       - name: Clean up Takumi Guard config
         if: always() && steps.takumi.outcome != 'skipped'

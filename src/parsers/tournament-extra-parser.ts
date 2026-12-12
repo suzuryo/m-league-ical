@@ -1,7 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
-
-import { parse } from 'yaml'
-
 import { M_TOURNAMENT_CONFIG } from '../config-tournament'
 import type { TournamentMatch } from '../types/tournament-match'
 import { addMinutesToTime } from '../utils/calendar-utils'
@@ -74,16 +70,19 @@ function validateEntry(entry: RawEntry): TournamentMatch | null {
   }
 }
 
-export function parseExtraData(filePath: string): TournamentMatch[] {
-  if (!existsSync(filePath)) {
+export async function parseExtraData(
+  filePath: string,
+): Promise<TournamentMatch[]> {
+  const file = Bun.file(filePath)
+  if (!(await file.exists())) {
     return []
   }
 
-  const content = readFileSync(filePath, 'utf-8')
+  const content = await file.text()
 
   let doc: RawDocument
   try {
-    doc = parse(content) as RawDocument
+    doc = Bun.YAML.parse(content) as RawDocument
   } catch (error) {
     console.log('Failed to parse extra data YAML:', error)
     return []

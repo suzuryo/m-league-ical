@@ -11,9 +11,9 @@ Mリーグ（日本のプロ麻雀リーグ）と Mトーナメントの日程�
 
 ## コマンド
 
-`mise run ical:generate` が取得と生成の入口。検証は
-`pnpm run test` / `test:coverage`、`pnpm run lint`（Biome）、`pnpm run typecheck`。
-一覧は `package.json` と `mise tasks`。
+`mise run ical:generate` が取得と生成の入口。依存の取得は `mise run setup`。
+検証は `mise run lint`、`mise run typecheck`、`mise run test:coverage`。
+開発ツールのバージョンは `mise.toml`、タスクの一覧は `mise tasks`。
 
 CI は arf-scaler（suzuryo/actions-runner-fleet）が供給する self-hosted runner（`arf-linux`）で動く。
 止まったときの手動実行は `docs/runbooks/arc-ci.md`（`github-pages.yml` を dispatch すると本番配信になる）。
@@ -71,9 +71,9 @@ LF 正規化）。この行を消さないこと。
 
 ## テスト
 
-Vitest。Mトーナメントの HTML fixture は `src/__tests__/fixtures/m-tournament.html`。
-エントリポイントと型定義を除く全モジュールで coverage 100% を維持する。
-`fetch` と `console.log` は `vi.fn()` / `vi.spyOn()` でモックする。
+Mトーナメントの HTML fixture は `src/__tests__/fixtures/m-tournament.html`。
+エントリポイントと型定義を除く全モジュールで行・関数カバレッジ 100% を維持する。
+`fetch` と `console.log` は `bun:test` の `spyOn` でモックする。
 
 **テスト出力に出るエラーログ（"Network error" 等）は意図的**で、エラー処理の検証。
 
@@ -93,5 +93,5 @@ Vitest。Mトーナメントの HTML fixture は `src/__tests__/fixtures/m-tourn
 - 取得した日程が 0 件の場合は既存の iCal を保持する
 - 1 試合はちょうど 4 チーム
 - HTTP は外部ライブラリを使わず native `fetch()`
-- `pnpm-workspace.yaml` の `minimumReleaseAge`（公開からの待機期間）と `allowBuilds`
-  （build script を既定でブロック）は緩めない。サプライチェーン対策で、値と理由はファイル内のコメント
+- `bunfig.toml` の `minimumReleaseAge`（公開からの待機期間、単位は秒）と
+  `ignoreScripts`（依存インストール時のスクリプトをブロック）は緩めない

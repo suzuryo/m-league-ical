@@ -90,7 +90,7 @@ Vitest。Mトーナメントの HTML fixture は `src/__tests__/fixtures/m-tourn
 
 ## その他
 
-- 日程が未公開の月（4月・5月など）は空配列を返す。エラーにしない
+- 取得した日程が 0 件の場合は既存の iCal を保持する
 - 1 試合はちょうど 4 チーム
 - HTTP は外部ライブラリを使わず native `fetch()`
 - `pnpm-workspace.yaml` の `minimumReleaseAge`（公開からの待機期間）と `allowBuilds`

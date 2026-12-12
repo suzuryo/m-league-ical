@@ -89,3 +89,12 @@ mise exec -- pnpm install --frozen-lockfile
 ```bash
 mise run ical:generate
 ```
+
+再生成したファイルの差分を確認します。
+
+```bash
+git diff HEAD -- public/
+```
+
+GitHub Pages は `main` にコミットされた `public/` を配信します。
+日程に差分が出た場合は、生成した `.ics` を PR に含めてください。

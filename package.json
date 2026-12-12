@@ -1,6 +1,6 @@
 {
   "name": "m-league-ical",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Mリーグのスケジュールを取得してiCal形式で出力してGithub Pagesにデプロイする",
   "type": "module",
   "scripts": {
@@ -10,11 +10,6 @@
     "test": "vitest --run",
     "test:coverage": "vitest --run --coverage"
   },
-  "keywords": [
-    "m-league",
-    "fetcher",
-    "schedule"
-  ],
   "author": "",
   "license": "MIT",
   "packageManager": "pnpm@12.28.0",

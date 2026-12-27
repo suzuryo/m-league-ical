@@ -76,5 +76,16 @@
       ],
       semanticCommitType: 'ci',
     },
+    // mise.toml に完全一致で書いた版は mise 自身では待てないので、公開から 2 日の待ちはここだけが守る。
+    // npm から取る道具(pnpm など)は外し、best-practices の 3 日に任せる。
+    {
+      matchManagers: [
+        'mise',
+      ],
+      matchDatasources: [
+        '!npm',
+      ],
+      minimumReleaseAge: '2 days',
+    },
   ],
 }
